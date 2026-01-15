@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Prompt Genius - CapacitiumX</title>
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2103/2103633.png">
+
+    <script>
+        const manifest = {
+            "name": "CapacitiumX Prompt Pro",
+            "short_name": "PromptPro",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#0f172a",
+            "theme_color": "#6366f1",
+            "icons": [{"src": "https://cdn-icons-png.flaticon.com/512/2103/2103633.png", "sizes": "512x512", "type": "image/png"}]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${URL.createObjectURL(blob)}">`);
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:application/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIChlKSA9PiBlKTs=');
+        }
+    </script>
+
+    <style>
+        :root { --primary: #6366f1; --dark: #0f172a; --card: #1e293b; --accent: #10b981; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--dark); color: white; margin: 0; padding: 20px; line-height: 1.6; }
+        
+        .container { max-width: 600px; margin: auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-weight: 900; margin: 0; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .input-section { background: var(--card); padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 1px solid #334155; }
+        textarea { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 12px; color: #e2e8f0; padding: 15px; font-size: 16px; resize: none; box-sizing: border-box; }
+        
+        .controls { margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        select { background: #334155; color: white; border: none; padding: 10px; border-radius: 8px; outline: none; }
+        
+        .btn-magic { width: 100%; background: var(--primary); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px; box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4); transition: 0.3s; }
+        .btn-magic:active { transform: scale(0.98); }
+
+        .result-section { margin-top: 30px; display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .prompt-box { background: #064e3b; border: 1px solid var(--accent); padding: 20px; border-radius: 15px; position: relative; font-size: 0.9rem; color: #d1fae5; white-space: pre-wrap; }
+        .copy-tag { position: absolute; top: 10px; right: 10px; font-size: 10px; background: var(--accent); color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>PROMPT GENIUS</h1>
+            <p style="font-size: 0.7rem; color: #94a3b8;">NIVEL INGENIERÍA AVANZADA - CAPACITIUMX</p>
+        </div>
+
+        <div class="input-section">
+            <label style="font-size: 0.8rem; font-weight: bold; color: #818cf8;">IDEA SIMPLE:</label>
+            <textarea id="userInput" rows="3" placeholder="Ejemplo: Escribe una dieta o explica el espacio..."></textarea>
+            
+            <div class="controls">
+                <select id="role">
+                    <option value="un experto científico con Premio Nobel">Nivel Nobel</option>
+                    <option value="un CEO de Silicon Valley">Nivel Empresarial</option>
+                    <option value="un filósofo profundo">Nivel Filosófico</option>
+                    <option value="un programador senior de Google">Nivel Técnico</option>
+                </select>
+                <select id="tone">
+                    <option value="analítico y detallado">Analítico</option>
+                    <option value="poético y estético">Estético</option>
+                    <option value="directo y agresivo">Persuasivo</option>
+                    <option value="académico riguroso">Académico</option>
+                </select>
+            </div>
+
+            <button class="btn-magic" onclick="optimizePrompt()">✨ GENERAR PROMPT MAESTRO</button>
+        </div>
+
+        <div id="result" class="result-section">
+            <p style="font-size: 0.8rem; font-weight: bold; color: var(--accent);">PROMPT OPTIMIZADO PARA COPILAR / GPT-4 / CLAUDE:</p>
+            <div class="prompt-box">
+                <span class="copy-tag" onclick="copyPrompt()">COPIAR</span>
+                <span id="finalPrompt"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function optimizePrompt() {
+            const input = document.getElementById('userInput').value;
+            if(!input) return alert("Escribe una idea primero");
+
+            const role = document.getElementById('role').value;
+            const tone = document.getElementById('tone').value;
+            
+            // Arquitectura de Ingeniería de Prompts (Framework Chain-of-Thought)
+            const masterPrompt = `Actúa como ${role}. 
+Tu objetivo es procesar la siguiente solicitud con un enfoque ${tone}, asegurando la máxima profundidad y precisión conceptual.
+
+[CONTEXTO]
+El usuario requiere una resolución de alto nivel sobre: "${input}".
+
+[INSTRUCCIONES DE EJECUCIÓN]
+1. Analiza los componentes subyacentes de la solicitud.
+2. Utiliza terminología avanzada y estructuras lógicas complejas pero claras.
+3. Evita redundancias y enfócate en hallazgos no evidentes.
+4. Si hay ambigüedades, resuélvelas optando por la interpretación más profesional.
+
+[FORMATO DE SALIDA]
+- Respuesta estructurada por secciones críticas.
+- Incluye una síntesis ejecutiva al final.
+- Mantén un lenguaje de autoridad en la materia.
+
+Comienza ahora con una rigurosidad de nivel mundial.`;
+
+            document.getElementById('finalPrompt').innerText = masterPrompt;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('finalPrompt').innerText;
+            navigator.clipboard.writeText(text);
+            alert("Prompt de élite copiado al portapapeles.");
+        }
+    </script>
+</body>
+</html>
